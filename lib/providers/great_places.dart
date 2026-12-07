@@ -24,11 +24,13 @@ class GreatPlaces with ChangeNotifier {
           (item) => Place(
             id: item['id'],
             title: item['title'],
-            location: PlaceLocation(
-              latitude: item['lat'],
-              longitude: item['lng'],
-              address: item['address'],
-            ),
+            location: item['lat'] == null
+                ? null
+                : PlaceLocation(
+                    latitude: item['lat'],
+                    longitude: item['lng'],
+                    address: item['address'],
+                  ),
             image: File(item['image']),
           ),
         )
