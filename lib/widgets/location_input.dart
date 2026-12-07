@@ -5,7 +5,8 @@ import 'package:great_places/widgets/location_preview.dart';
 import 'package:latlong2/latlong.dart';
 
 class LocationInput extends StatefulWidget {
-  const LocationInput({super.key});
+  final Function(LatLng selectedPosition)? onSelectPosition;
+  const LocationInput(this.onSelectPosition, {super.key});
 
   @override
   State<LocationInput> createState() => _LocationInputState();
@@ -65,7 +66,8 @@ class _LocationInputState extends State<LocationInput> {
     if (selectedPosition == null) return;
     if (!mounted) return;
 
-    setState(() => _position = selectedPosition);
+    widget.onSelectPosition!(selectedPosition);
+    // setState(() => _position = selectedPosition);
   }
 
   @override

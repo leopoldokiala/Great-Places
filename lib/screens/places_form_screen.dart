@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:great_places/providers/great_places.dart';
+import 'package:latlong2/latlong.dart';
 import 'package:provider/provider.dart';
 
 import '../widgets/location_input.dart';
@@ -18,19 +19,32 @@ class PlacesFormScreen extends StatefulWidget {
 class _PlacesFormScreenState extends State<PlacesFormScreen> {
   final _titleController = TextEditingController();
   File? _pickedImage;
+  LatLng? _pickedPosition;
 
   void _selectedImage(File pickedImage) {
-    _pickedImage = pickedImage;
+    setState(() {
+      _pickedImage = pickedImage;
+    });
+  }
+
+  void _selectPosition(LatLng position) {
+    _pickedPosition = position;
+  }
+
+  bool _isValidForm() {
+    return _titleController.text.isNotEmpty &&
+        _pickedImage != null &&
+        _pickedPosition == null;
   }
 
   void _submitForm() {
-    if (_titleController.text.isEmpty || _pickedImage == null) {
+    if (!_isValidForm()) {
       return;
     }
     Provider.of<GreatPlaces>(
       context,
       listen: false,
-    ).addPlace(_titleController.text, _pickedImage!);
+    ).addPlace(_titleController.text, _pickedImage!, _pickedPosition!);
     Navigator.of(context).pop();
   }
 
@@ -54,7 +68,7 @@ class _PlacesFormScreenState extends State<PlacesFormScreen> {
                     SizedBox(height: 10),
                     ImageInput((savedImage) => _selectedImage(savedImage)),
                     SizedBox(height: 10),
-                    LocationInput(),
+                    LocationInput(this._selectPosition),
                   ],
                 ),
               ),
@@ -62,16 +76,18 @@ class _PlacesFormScreenState extends State<PlacesFormScreen> {
           ),
           ElevatedButton.icon(
             style: ButtonStyle(
-              backgroundColor: WidgetStatePropertyAll(
-                Theme.of(context).colorScheme.secondary,
-              ),
+              backgroundColor: _isValidForm()
+                  ? WidgetStatePropertyAll(
+                      Theme.of(context).colorScheme.secondary,
+                    )
+                  : WidgetStatePropertyAll(Colors.grey.shade600),
               shape: WidgetStatePropertyAll(
                 RoundedRectangleBorder(borderRadius: BorderRadius.zero),
               ),
               elevation: WidgetStatePropertyAll(0),
               tapTargetSize: MaterialTapTargetSize.shrinkWrap,
             ),
-            onPressed: _submitForm,
+            onPressed: _isValidForm() ? _submitForm : null,
             label: Text('Adicionar'),
             icon: Icon(Icons.add),
           ),

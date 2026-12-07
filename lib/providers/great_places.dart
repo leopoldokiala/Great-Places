@@ -3,6 +3,8 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 import 'package:great_places/utils/db_utils.dart';
+import 'package:great_places/utils/location_util.dart';
+import 'package:latlong2/latlong.dart';
 
 import '../models/place.dart';
 
@@ -48,12 +50,16 @@ class GreatPlaces with ChangeNotifier {
   }
 
   /// Cria um novo lugar, salva na lista e no banco de dados.
-  void addPlace(String title, File image) {
-    // Monta o novo lugar com um id aleatório
+  Future<void> addPlace(String title, File image, LatLng position) async {
+    String address = await LocationUtil.getAddressFrom(position);
     final newPlace = Place(
       id: Random().nextDouble().toString(),
       title: title,
-      location: null,
+      location: PlaceLocation(
+        latitude: position.latitude,
+        longitude: position.longitude,
+        address: address,
+      ),
       image: image,
     );
 
