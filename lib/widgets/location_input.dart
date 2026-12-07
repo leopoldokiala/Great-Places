@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_map/flutter_map.dart';
 import 'package:geolocator/geolocator.dart';
+import 'package:great_places/screens/map_screen.dart';
+import 'package:great_places/widgets/location_preview.dart';
 import 'package:latlong2/latlong.dart';
 
 class LocationInput extends StatefulWidget {
@@ -53,6 +54,20 @@ class _LocationInputState extends State<LocationInput> {
     }
   }
 
+  Future<void> _selectOnMap() async {
+    final LatLng? selectedPosition = await Navigator.of(context).push<LatLng>(
+      MaterialPageRoute(
+        fullscreenDialog: true,
+        builder: (context) => const MapScreen(),
+      ),
+    );
+
+    if (selectedPosition == null) return;
+    if (!mounted) return;
+
+    setState(() => _position = selectedPosition);
+  }
+
   @override
   Widget build(BuildContext context) {
     return Column(
@@ -66,61 +81,10 @@ class _LocationInputState extends State<LocationInput> {
           ),
           child: _position == null
               ? const Text('Localização não informada')
-              : FlutterMap(
-                  // Chave do widget: quando _position muda, o Flutter recria o mapa.
-                  // Sem ela, o mapa não recentraliza, pois initialCenter só vale na criação.
+              : LocationPreview(
                   key: ValueKey(_position),
-
-                  // Configurações gerais do mapa
-                  options: MapOptions(
-                    // Ponto onde o mapa abre centrado (latitude e longitude)
-                    initialCenter: _position == null
-                        ? LatLng(-8.834350, 13.295474)
-                        : _position!,
-
-                    // Nível de zoom inicial: 0 = mundo inteiro, 18 = ruas e prédios.
-                    // 15 mostra bem um bairro.
-                    initialZoom: 15,
-
-                    // Define quais gestos o usuário pode fazer no mapa
-                    interactionOptions: const InteractionOptions(
-                      // InteractiveFlag.all  -> arrastar, zoom, rotacionar... tudo liberado
-                      // InteractiveFlag.none -> mapa travado, só visualização
-                      flags: InteractiveFlag.all,
-                    ),
-                  ),
-
-                  // Camadas do mapa, desenhadas de baixo para cima
-                  children: [
-                    // 1ª camada: o desenho do mapa em si (ruas, rios, etc.)
-                    TileLayer(
-                      // Endereço de onde baixar os "azulejos" (pedaços do mapa).
-                      // {z} = zoom, {x} e {y} = posição do pedaço
-                      urlTemplate:
-                          'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-                      // Identifica o seu app para o OpenStreetMap (exigência deles).
-                      // Devo usar o mesmo applicationId do build.gradle.
-                      userAgentPackageName: 'com.example.great_places',
-                    ),
-
-                    // 2ª camada: marcadores desenhados por cima do mapa
-                    MarkerLayer(
-                      markers: [
-                        Marker(
-                          // Coordenada onde o marcador fica fixado
-                          point: _position!,
-
-                          // Widget exibido no ponto (aqui, um ícone de pin vermelho)
-                          child: const Icon(
-                            Icons.location_on,
-                            color: Colors.red,
-                            size: 40,
-                          ),
-                        ),
-                      ],
-                    ),
-                    //Ordem das camadas: a lista children é desenhada na ordem. Se o MarkerLayer viesse antes do TileLayer, o pin ficaria escondido atrás do mapa.
-                  ],
+                  latitude: _position!.latitude,
+                  longitude: _position!.longitude,
                 ),
         ),
         Row(
@@ -135,7 +99,7 @@ class _LocationInputState extends State<LocationInput> {
               ),
             ),
             TextButton.icon(
-              onPressed: () {},
+              onPressed: _selectOnMap,
               icon: const Icon(Icons.map),
               label: Text(
                 'Selecione no mapa',
