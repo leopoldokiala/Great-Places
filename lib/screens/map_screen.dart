@@ -39,7 +39,9 @@ class _MapScreenState extends State<MapScreen> {
             IconButton(
               icon: const Icon(Icons.check),
               // Devolve o ponto escolhido para a tela anterior
-              onPressed: () => Navigator.of(context).pop(_pickedPosition),
+              onPressed: _pickedPosition == null
+                  ? null
+                  : () => Navigator.of(context).pop(_pickedPosition),
             ),
         ],
       ),
