@@ -31,17 +31,25 @@ class _MapScreenState extends State<MapScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final initialPoint = LatLng(
+      widget.initialLocation.latitude,
+      widget.initialLocation.longitude,
+    );
+
+    // Posição do marcador:
+    // - modo leitura: mostra o local que veio da tela anterior
+    // - modo seleção: mostra o ponto que o usuário tocou (ou nada, se ainda não tocou)
+    final LatLng? markerPosition =
+        _pickedPosition ?? (widget.isReadOnly ? initialPoint : null);
     return Scaffold(
       appBar: AppBar(
-        title: Text('Selecione...'),
+        title: Text(widget.isReadOnly ? 'Localização' : 'Selecione...'),
         actions: [
           if (!widget.isReadOnly && _pickedPosition != null)
             IconButton(
               icon: const Icon(Icons.check),
               // Devolve o ponto escolhido para a tela anterior
-              onPressed: _pickedPosition == null
-                  ? null
-                  : () => Navigator.of(context).pop(_pickedPosition),
+              onPressed: () => Navigator.of(context).pop(_pickedPosition),
             ),
         ],
       ),
@@ -67,7 +75,7 @@ class _MapScreenState extends State<MapScreen> {
             MarkerLayer(
               markers: [
                 Marker(
-                  point: _pickedPosition!,
+                  point: _pickedPosition!, //// já é LatLng, sem "!" e sem "??"
                   width: 40,
                   height: 40,
 
