@@ -28,24 +28,35 @@ class _PlacesFormScreenState extends State<PlacesFormScreen> {
   }
 
   void _selectPosition(LatLng position) {
-    _pickedPosition = position;
+    setState(() => _pickedPosition = position);
   }
 
   bool _isValidForm() {
     return _titleController.text.isNotEmpty &&
         _pickedImage != null &&
-        _pickedPosition == null;
+        _pickedPosition != null;
   }
 
-  void _submitForm() {
-    if (!_isValidForm()) {
-      return;
-    }
-    Provider.of<GreatPlaces>(
-      context,
-      listen: false,
-    ).addPlace(_titleController.text, _pickedImage!, _pickedPosition!);
+  Future<void> _submitForm() async {
+    if (!_isValidForm()) return;
+
+    // Pega o provider ANTES do await (não usa context depois da espera)
+    final places = Provider.of<GreatPlaces>(context, listen: false);
+
+    await places.addPlace(
+      _titleController.text,
+      _pickedImage!,
+      _pickedPosition!,
+    );
+
+    if (!mounted) return;
     Navigator.of(context).pop();
+  }
+
+  @override
+  void dispose() {
+    _titleController.dispose();
+    super.dispose();
   }
 
   @override
@@ -63,6 +74,7 @@ class _PlacesFormScreenState extends State<PlacesFormScreen> {
                   children: [
                     TextField(
                       controller: _titleController,
+                      onChanged: (_) => setState(() {}),
                       decoration: InputDecoration(labelText: 'Título'),
                     ),
                     SizedBox(height: 10),

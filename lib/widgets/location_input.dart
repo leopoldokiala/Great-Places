@@ -5,7 +5,7 @@ import 'package:great_places/widgets/location_preview.dart';
 import 'package:latlong2/latlong.dart';
 
 class LocationInput extends StatefulWidget {
-  final Function(LatLng selectedPosition)? onSelectPosition;
+  final void Function(LatLng position) onSelectPosition;
   const LocationInput(this.onSelectPosition, {super.key});
 
   @override
@@ -48,7 +48,7 @@ class _LocationInputState extends State<LocationInput> {
       );
 
       if (!mounted) return;
-      setState(() => _position = LatLng(pos.latitude, pos.longitude));
+      _updatePosition(LatLng(pos.latitude, pos.longitude));
     } catch (e) {
       debugPrint('Erro ao obter localização: $e');
       _showMessage('Não foi possível obter a localização.');
@@ -66,8 +66,12 @@ class _LocationInputState extends State<LocationInput> {
     if (selectedPosition == null) return;
     if (!mounted) return;
 
-    widget.onSelectPosition!(selectedPosition);
-    // setState(() => _position = selectedPosition);
+    _updatePosition(selectedPosition);
+  }
+
+  void _updatePosition(LatLng position) {
+    setState(() => _position = position); // atualiza o preview
+    widget.onSelectPosition(position); // avisa o formulário
   }
 
   @override

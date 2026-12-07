@@ -24,7 +24,11 @@ class GreatPlaces with ChangeNotifier {
           (item) => Place(
             id: item['id'],
             title: item['title'],
-            location: null,
+            location: PlaceLocation(
+              latitude: item['lat'],
+              longitude: item['lng'],
+              address: item['address'],
+            ),
             image: File(item['image']),
           ),
         )
@@ -51,7 +55,15 @@ class GreatPlaces with ChangeNotifier {
 
   /// Cria um novo lugar, salva na lista e no banco de dados.
   Future<void> addPlace(String title, File image, LatLng position) async {
-    String address = await LocationUtil.getAddressFrom(position);
+    String address;
+
+    try {
+      address = await LocationUtil.getAddressFrom(position);
+    } catch (e) {
+      // Se falhar, salva mesmo assim, com um texto padrão
+      address = 'Endereço não encontrado';
+      debugPrint('Endereço não encontrado, erro: $e');
+    }
     final newPlace = Place(
       id: Random().nextDouble().toString(),
       title: title,
@@ -71,6 +83,9 @@ class GreatPlaces with ChangeNotifier {
       'id': newPlace.id,
       'title': newPlace.title,
       'image': newPlace.image.path,
+      'lat': position.latitude,
+      'lng': position.longitude,
+      'address': address,
     });
 
     // Avisa a tela que os dados mudaram
