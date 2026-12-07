@@ -39,13 +39,15 @@ class PlacesListScreens extends StatelessWidget {
                     : ListView.builder(
                         itemCount: greatPlaces.itemsCount,
                         itemBuilder: (context, index) {
+                          final place = greatPlaces.itemByIndex(index);
                           return ListTile(
                             leading: CircleAvatar(
-                              backgroundImage: FileImage(
-                                greatPlaces.itemByIndex(index).image,
-                              ),
+                              backgroundImage: FileImage(place.image),
                             ),
-                            title: Text(greatPlaces.items[index].title),
+                            title: Text(place.title),
+                            subtitle: Text(
+                              place.location?.address ?? 'Sem endereço',
+                            ),
                             onTap: () {},
                           );
                         },
