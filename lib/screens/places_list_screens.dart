@@ -48,7 +48,12 @@ class PlacesListScreens extends StatelessWidget {
                             subtitle: Text(
                               place.location?.address ?? 'Sem endereço',
                             ),
-                            onTap: () {},
+                            onTap: () {
+                              Navigator.of(context).pushNamed(
+                                AppRoutes.placeDetail,
+                                arguments: greatPlaces.itemByIndex(index),
+                              );
+                            },
                           );
                         },
                       ),

@@ -6,6 +6,7 @@ import '../screens/places_form_screen.dart';
 import './utils/app_routes.dart';
 
 import './screens/places_list_screens.dart';
+import 'screens/place_detail_screen.dart';
 
 void main() {
   runApp(const MyApp());
@@ -36,7 +37,10 @@ class MyApp extends StatelessWidget {
           ),
         ),
         home: PlacesListScreens(),
-        routes: {AppRoutes.placeForm: (context) => PlacesFormScreen()},
+        routes: {
+          AppRoutes.placeForm: (context) => PlacesFormScreen(),
+          AppRoutes.placeDetail: (context) => PlaceDetailScreen(),
+        },
       ),
     );
   }

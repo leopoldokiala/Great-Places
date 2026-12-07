@@ -41,6 +41,7 @@ class _MapScreenState extends State<MapScreen> {
     // - modo seleção: mostra o ponto que o usuário tocou (ou nada, se ainda não tocou)
     final LatLng? markerPosition =
         _pickedPosition ?? (widget.isReadOnly ? initialPoint : null);
+
     return Scaffold(
       appBar: AppBar(
         title: Text(widget.isReadOnly ? 'Localização' : 'Selecione...'),
@@ -48,19 +49,15 @@ class _MapScreenState extends State<MapScreen> {
           if (!widget.isReadOnly && _pickedPosition != null)
             IconButton(
               icon: const Icon(Icons.check),
-              // Devolve o ponto escolhido para a tela anterior
+              // O if do actions já garante que não é nulo,
+              // então não precisa checar de novo aqui
               onPressed: () => Navigator.of(context).pop(_pickedPosition),
             ),
         ],
       ),
       body: FlutterMap(
         options: MapOptions(
-          // Centro inicial do mapa (latitude e longitude)
-          initialCenter: LatLng(
-            widget.initialLocation.latitude,
-            widget.initialLocation.longitude,
-          ),
-          //Nivel do zoom inicial (Quando maior, mais perto)
+          initialCenter: initialPoint,
           initialZoom: 15,
           onTap: widget.isReadOnly
               ? null
@@ -71,14 +68,14 @@ class _MapScreenState extends State<MapScreen> {
             urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
             userAgentPackageName: 'com.example.great_places',
           ),
-          if (_pickedPosition != null)
+          // Só desenha a camada se existir uma posição para o marcador
+          if (markerPosition != null)
             MarkerLayer(
               markers: [
                 Marker(
-                  point: _pickedPosition!, //// já é LatLng, sem "!" e sem "??"
+                  point: markerPosition, // já é LatLng, sem "!" e sem "??"
                   width: 40,
                   height: 40,
-
                   child: const Icon(
                     Icons.location_on,
                     color: Colors.red,
