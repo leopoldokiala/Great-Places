@@ -1,17 +1,28 @@
-# great_places
+# great_places (Meus Lugares)
 
-A new Flutter project.
+App Flutter para registar lugares com título, fotografia e localização, e consultá-los depois com morada e mapa. Projecto de aprendizagem.
 
-## Getting Started
+## Funcionalidades
+- Adicionar um lugar com fotografia tirada pela câmara
+- Usar a localização actual (GPS) ou escolher um ponto no mapa
+- Listar os lugares e ver os detalhes
+- Guardar os dados no próprio dispositivo
 
-This project is a starting point for a Flutter application.
+## Tecnologias
+- Flutter e Dart
+- Provider (gestão de estado)
+- sqflite (base de dados local)
+- flutter_map com OpenStreetMap, e Nominatim para moradas (sem chave de API)
+- image_picker e geolocator
 
-A few resources to get you started if this is your first Flutter project:
+## Como executar
+Requer Flutter 3.47.0 ou superior. Plataformas alvo: Android e iOS.
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+flutter pub get
+flutter run
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+## Próximos(futuros) passos
+- Editar e apagar lugares
+- Escolher fotografia da galeria
+- Pesquisar por título
+- Adicionar testes
